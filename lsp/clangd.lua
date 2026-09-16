@@ -1,3 +1,22 @@
+local root_markers = {
+  '.clangd',
+  '.clang-tidy',
+  '.clang-format',
+  'compile_commands.json',
+  'compile_flags.txt',
+  'configure.ac', -- GNU Autotools.
+}
+
+-- Projects that ship a `.ccls` file are served by ccls, so clangd stays off for them.
+---@param bufnr integer
+---@param on_dir fun(root_dir?: string)
+local function root_dir(bufnr, on_dir)
+  if vim.fs.root(bufnr, '.ccls') then
+    return
+  end
+  on_dir(vim.fs.root(bufnr, root_markers))
+end
+
 return {
   cmd = {
     'clangd',
@@ -8,14 +27,7 @@ return {
     '--compile-commands-dir=build',
   },
   filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda', 'proto' },
-  root_markers = {
-    '.clangd',
-    '.clang-tidy',
-    '.clang-format',
-    'compile_commands.json',
-    'compile_flags.txt',
-    'configure.ac', -- GNU Autotools.
-  },
+  root_dir = root_dir,
   reuse_client = function(client, config)
     return client.name == config.name
   end,

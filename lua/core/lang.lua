@@ -19,6 +19,11 @@ vim.diagnostic.config({
 ---@type string[]
 local files = fn.glob(fn.stdpath('config') .. '/lsp/*.lua', false, true)
 
+-- clice is a third C/C++ server that is deliberately kept off. ccls and clangd are both on and
+-- split projects between them via their `root_dir` (see lsp/ccls.lua and lsp/clangd.lua).
 for _, f in ipairs(files) do
-  vim.lsp.enable(fn.fnamemodify(f, ':t:r'))
+  local server = fn.fnamemodify(f, ':t:r')
+  if server ~= 'clice' then
+    vim.lsp.enable(server)
+  end
 end
