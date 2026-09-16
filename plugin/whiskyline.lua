@@ -155,49 +155,40 @@ pd.lsp = function()
 end
 
 pd.diag = function()
-  local function diag_get()
-    local sign = { 'Error', 'Warn', 'Info', 'Hint' }
-    local idx = 0
-    local count = 0
-    for i = 1, 4 do
-      count = #vim.diagnostic.get(0, { severity = i })
-      if count ~= 0 then
-        idx = i
-        break
-      end
+  -- 每级严重度固定占用两个字符, 列间以一个空格分隔, 无诊断时以空格占位, 保证状态栏宽度不随数量抖动
+  local sev = { 'Error', 'Warn', 'Info' }
+
+  local function diag_text(count)
+    if count > 99 then
+      return '99'
+    elseif count > 0 then
+      return string.format('%2d', count)
     end
 
-    if idx == 0 then
-      return 0, '', count
-    end
-
-    return idx, 'DiagnosticSign' .. sign[idx], count
+    return '  '
   end
 
   local function diag_stl()
-    if not vim.diagnostic.is_enabled() then
-      return '  '
+    local enabled = vim.diagnostic.is_enabled()
+    local parts = {}
+
+    for i = 1, #sev do
+      local count = enabled and #vim.diagnostic.get(0, { severity = i }) or 0
+      -- 列间空格收进高亮组内, 否则会露出 StatusLine 默认背景
+      local gap = i < #sev and ' ' or ''
+
+      parts[i] = '%#WhiskyDiag' .. sev[i] .. '#' .. diag_text(count) .. gap .. '%*'
     end
 
-    local idx, _, count = diag_get()
-    if idx == 0 then
-      return '  '
-    end
-
-    return string.format('%2d', count)
+    return table.concat(parts)
   end
 
   local function diag_attr()
-    if not vim.diagnostic.is_enabled() then
-      return '  '
+    for i = 1, #sev do
+      stl_hl('Diag' .. sev[i], stl_attr('DiagnosticSign' .. sev[i]))
     end
 
-    local idx, sign = diag_get()
-    if idx == 0 then
-      return { fg = 'NONE' }
-    end
-
-    return stl_attr(sign)
+    return { fg = 'NONE' }
   end
 
   return {
