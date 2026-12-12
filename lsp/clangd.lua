@@ -72,7 +72,7 @@ return {
             vim.notify('Corresponding file could not be determined', vim.log.levels.WARN)
             return
           end
-          vim.cmd.edit(vim.uri_to_fname(result))
+          vim.cmd.edit(vim.uri.to_fname(result))
         end
       )
     end, {
