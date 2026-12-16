@@ -60,9 +60,22 @@ map.n('<Leader>d', function()
 end)
 
 --- script
-map.n('<Leader>X', ':e ' .. util.confpath('lua/script.lua'))
+map.n('<Leader>X', ':e ' .. vim.fn.fnameescape(util.confpath('lua/script.lua')))
 map.n('<Leader>x', function()
-  local exec = io.popen(util.confpath('lua/script.lua'))
+  local script = util.confpath('lua/script.lua')
+
+  if vim.fn.has('win32') == 1 then
+    local res = vim.system({ 'lua', script }, { text = true }):wait()
+    if res.code ~= 0 then
+      vim.notify(res.stderr or 'lua script failed', vim.log.levels.ERROR)
+      return
+    end
+
+    util.cwrite((res.stdout or ''):match('^[^\r\n]*') or '')
+    return
+  end
+
+  local exec = io.popen(script)
   if exec == nil then
     return
   end
