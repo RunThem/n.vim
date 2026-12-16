@@ -10,10 +10,13 @@ _G.util = setmetatable({}, {
       return nil
     end
 
-    local v = io.popen('git config ' .. key):read('*l')
-    if v then
-      rawset(t, k, v)
+    local res = vim.system({ 'git', 'config', key }, { text = true }):wait()
+    local v = vim.trim(res.stdout or '')
+    if res.code ~= 0 or v == '' then
+      return nil
     end
+
+    rawset(t, k, v)
     return v
   end,
 })
