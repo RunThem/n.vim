@@ -2,13 +2,12 @@ local rootpath = util.datapath('sessions')
 local options = { 'buffers', 'curdir', 'folds', 'tabpages', 'winsize', 'skiprtp' } -- sessionoptions used for saving
 
 ---init
-if not vim.uv.fs_stat(rootpath) then
-  vim.uv.fs_mkdir(rootpath, 493)
-end
+vim.fn.mkdir(rootpath, 'p')
 
 local function session()
-  local path = string.format('%s/%s.vim', rootpath, vim.fn.getcwd():gsub('/', '%%'))
-  return vim.fn.fnameescape(path)
+  local name = vim.fn.getcwd():gsub('[/\\:]', '%%')
+  local path = vim.fs.joinpath(rootpath, name .. '.vim')
+  return vim.fn.fnameescape(vim.fs.normalize(path))
 end
 
 map.n('<Leader>ls', function()
