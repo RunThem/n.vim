@@ -2,7 +2,7 @@ return function()
   local fzf = require('fzf-lua')
 
   fzf.setup({
-    fzf_bin = 'sk',
+    fzf_bin = vim.fn.executable('sk') == 1 and 'sk' or 'fzf',
     winopts = {
       height = 0.3,
       width = 1,
