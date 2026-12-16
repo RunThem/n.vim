@@ -28,23 +28,15 @@ end
 ---@param file? string
 ---@return string
 function util.confpath(file)
-  local path = os.getenv('XDG_CONFIG_DIR')
-  if not path then
-    path = os.getenv('HOME') .. '/.config/nvim'
-  end
-
-  return path .. (file and '/' .. file or '')
+  local path = vim.fn.stdpath('config')
+  return file and vim.fs.joinpath(path, file) or path
 end
 
 ---@param file? string
 ---@return string
 function util.datapath(file)
-  local path = os.getenv('XDG_DATA_DIR')
-  if not path then
-    path = os.getenv('HOME') .. '/.local/share/nvim'
-  end
-
-  return path .. (file and '/' .. file or '')
+  local path = vim.fn.stdpath('data')
+  return file and vim.fs.joinpath(path, file) or path
 end
 
 ---@return integer

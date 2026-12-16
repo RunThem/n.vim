@@ -1,5 +1,5 @@
 util.autocmd({ 'BufRead', 'BufNewFile' }, {
-  pattern = vim.env.HOME .. '/.config/nvim/*.lua',
+  pattern = util.confpath('*.lua'),
   callback = function()
     local cmp = require('cmp')
 
