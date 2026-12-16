@@ -1,14 +1,18 @@
 local opt = vim.opt
 
 --- directory
-local cache_dir = vim.env.HOME .. '/.cache/nvim/'
+local cachepath = vim.fs.joinpath(vim.uv.os_homedir() or vim.env.HOME, '.cache', 'nvim')
+for _, dir in ipairs({ 'swap', 'undo', 'backup', 'view', 'spell' }) do
+  vim.fn.mkdir(vim.fs.joinpath(cachepath, dir), 'p')
+end
+
 opt.swapfile = false
 opt.undofile = true
-opt.directory = cache_dir .. 'swap/'
-opt.undodir = cache_dir .. 'undo/'
-opt.backupdir = cache_dir .. 'backup/'
-opt.viewdir = cache_dir .. 'view/'
-opt.spellfile = cache_dir .. 'spell/en.uft-8.add'
+opt.directory = vim.fs.joinpath(cachepath, 'swap')
+opt.undodir = vim.fs.joinpath(cachepath, 'undo')
+opt.backupdir = vim.fs.joinpath(cachepath, 'backup')
+opt.viewdir = vim.fs.joinpath(cachepath, 'view')
+opt.spellfile = vim.fs.joinpath(cachepath, 'spell', 'en.utf-8.add')
 
 --- encode
 opt.fileencodings = 'utf-8,euc-cn,gb2312,gb18030,gbk,ucs-bom,cp936,latin1'
