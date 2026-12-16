@@ -11,11 +11,13 @@ end
 --   config = require('mod.conf.ts'),
 -- })
 
-mod({
-  'arborist-ts/arborist.nvim',
-  event = { 'VeryLazy' },
-  config = require('mod.conf.arborist'),
-})
+if vim.fn.has('win32') == 0 then
+  mod({
+    'arborist-ts/arborist.nvim',
+    event = { 'VeryLazy' },
+    config = require('mod.conf.arborist'),
+  })
+end
 
 mod({
   'nvimdev/lspsaga.nvim',
