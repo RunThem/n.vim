@@ -11,3 +11,7 @@ _Avoid_: workspace, project state
 **Temp file**:
 位于操作系统临时目录下的文件, 其编辑历史不被持久化.
 _Avoid_: scratch buffer, transient file
+
+**Component**:
+whiskyline 状态栏中的一个具名单元, 由文本与高亮组成, 并可在声明的事件触发时刷新.
+_Avoid_: segment, widget, block
