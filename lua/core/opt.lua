@@ -1,7 +1,8 @@
+local path = require('core.path')
 local opt = vim.opt
 
 --- directory
-local cachepath = vim.fs.joinpath(vim.uv.os_homedir() or vim.env.HOME, '.cache', 'nvim')
+local cachepath = path.cachepath()
 for _, dir in ipairs({ 'swap', 'undo', 'backup', 'view', 'spell' }) do
   vim.fn.mkdir(vim.fs.joinpath(cachepath, dir), 'p')
 end
@@ -77,7 +78,7 @@ end
 opt.statuscolumn = '%l%#Function#%{%v:lua.vim.g.statuscol()%}%#'
 
 --- Darwin option
-if vim.uv.os_uname().sysname == 'Darwin' then
+if path.is_macos() then
   vim.g.clipboard = {
     name = 'macOS-clipboard',
     copy = {

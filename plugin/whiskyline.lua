@@ -1,3 +1,4 @@
+local path = require('core.path')
 local co = coroutine
 local pd = {}
 local whk = { bg = '#202328' }
@@ -103,11 +104,7 @@ end
 
 pd.fileinfo = function()
   local function stl_file()
-    local fname = vim.fs.normalize(vim.api.nvim_buf_get_name(0))
-    local sep = '/'
-    local parts = vim.split(fname, sep, { trimempty = true })
-    local index = #parts - 1 <= 0 and 1 or #parts - 1
-    fname = table.concat({ unpack(parts, index) }, sep)
+    local fname = path.tail(vim.api.nvim_buf_get_name(0))
     if #fname == 0 then
       fname = 'UNKNOWN'
     end

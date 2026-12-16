@@ -13,6 +13,7 @@
 init.lua           → v0.13 兼容补丁, 设置 vim.g.mod, require('core')
 lua/core/init.lua  → 禁用内置插件, 设置 leader, 依次加载 core 模块
 lua/core/util.lua  → 定义全局 _G.util 与 _G.map(require('core') 之后随处可用)
+lua/core/path.lua  → 平台探测, 目录解析与词法路径规则(显式 require)
 lua/core/opt.lua   → vim 选项, 按操作系统区分(Darwin 剪贴板经 pbcopy/pbpaste)
 lua/core/key.lua   → 键位映射
 lua/core/lang.lua  → 诊断配置, 自动启用 LSP(通配 lsp/*.lua)
@@ -31,6 +32,8 @@ lua/script.lua     → 独立脚本(<Leader>X 编辑, <Leader>x 执行第一行)
 ## 非显而易见的约定
 
 - `_G.map` 与 `_G.util` 是全局变量, 直接使用, 无需 require 任何东西.
+- 平台判断, 目录解析(`home`/`confpath`/`datapath`/`cachepath`)与词法路径规则(`under`/`tail`/`is_temp`/`encode`)统一走 `require('core.path')`; 调用点不要直接读 `stdpath`, `vim.env.TEMP/TMP/TMPDIR` 或 `has('win32')`. 路径判断是词法的, 不解析 symlink, 且仅在 Windows 折叠大小写.
+- session 文件名使用 `path.encode(cwd)`; 加载时保留旧编码 `gsub('[/\\:]', '%%')` 的回退分支, 用于兼容旧 session 文件, 不要删除.
 - 键位 API: `map[mode](key, expr, is_expr)`. 以 `:` 开头的字符串会自动包上 `<Cmd>...<Cr>`. 可用模式: n, i, c, v, x, t, s.
 - 插件 spec 通过 `mods.lua` 里的局部 `mod()` 包装函数插入表, 而非 lazy.nvim 的 `return {}` 模式. 大多数插件在 `VeryLazy` 时加载; 配置函数放在 `lua/mod/conf/<name>.lua`, 以 `config = require('mod.conf.<name>')` 的形式接线.
 - LSP server 使用 `vim.lsp.enable()`(新 API), 在 `lsp/` 下新增一个与 server 同名的文件即可. `lang.lua` 会启用其中除 `clice` 外的全部文件, `clice` 是有意保持禁用的.

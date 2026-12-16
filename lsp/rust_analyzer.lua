@@ -21,18 +21,7 @@
 --- Note: do not set `init_options` for this LS config, it will be automatically populated by the contents of settings["rust-analyzer"] per
 --- https://github.com/rust-lang/rust-analyzer/blob/eb5da56d839ae0a9e9f50774fa3eb78eb0964550/docs/dev/lsp-extensions.md?plain=1#L26.
 
-local function is_descendant(root, path)
-  if not path or not root then
-    return false
-  end
-
-  local ok, relpath = pcall(vim.fs.relpath, path, root)
-  if not ok or not relpath then
-    return false
-  end
-
-  return relpath == '.' or not relpath:match('^%.%./')
-end
+local path = require('core.path')
 
 local function escape_wildcards(path)
   return path:gsub('([%[%]%?%*])', '\\%1')
@@ -82,16 +71,22 @@ local function reload_workspace(bufnr)
 end
 
 local function is_library(fname)
-  local user_home = vim.fs.normalize(vim.env.HOME)
-  local cargo_home = os.getenv('CARGO_HOME') or user_home .. '/.cargo'
-  local registry = cargo_home .. '/registry/src'
-  local git_registry = cargo_home .. '/git/checkouts'
+  local user_home = path.home()
+  local cargo_home = vim.env.CARGO_HOME
+  if not cargo_home or cargo_home == '' then
+    cargo_home = vim.fs.joinpath(user_home, '.cargo')
+  end
+  local registry = vim.fs.joinpath(cargo_home, 'registry', 'src')
+  local git_registry = vim.fs.joinpath(cargo_home, 'git', 'checkouts')
 
-  local rustup_home = os.getenv('RUSTUP_HOME') or user_home .. '/.rustup'
-  local toolchains = rustup_home .. '/toolchains'
+  local rustup_home = vim.env.RUSTUP_HOME
+  if not rustup_home or rustup_home == '' then
+    rustup_home = vim.fs.joinpath(user_home, '.rustup')
+  end
+  local toolchains = vim.fs.joinpath(rustup_home, 'toolchains')
 
   for _, item in ipairs({ toolchains, registry, git_registry }) do
-    if is_descendant(item, fname) then
+    if path.under(fname, item) then
       local clients = vim.lsp.get_clients({ name = 'rust_analyzer' })
       return #clients > 0 and clients[#clients].config.root_dir or nil
     end

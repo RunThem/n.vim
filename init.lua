@@ -30,14 +30,16 @@ require('core')
 
 --[[ mini debug config
 
+local path = require('core.path')
+
 ---@param args table
 local function import(args)
   for _, v in ipairs(args['lsp']) do
-    vim.lsp.enable(util.confpath('lsp/' .. v .. '.lua'))
+    vim.lsp.enable(path.confpath('lsp/' .. v .. '.lua'))
   end
 
   for _, v in ipairs(args['pkg']) do
-    vim.opt.rtp:append(util.datapath('lazy/' .. v))
+    vim.opt.rtp:append(path.datapath('lazy/' .. v))
   end
 end
 

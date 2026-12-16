@@ -1,3 +1,5 @@
+local path = require('core.path')
+
 --- noremap remap
 map.n('<C-j>', '5j')
 map.n('<C-k>', '5k')
@@ -60,28 +62,16 @@ map.n('<Leader>d', function()
 end)
 
 --- script
-map.n('<Leader>X', ':e ' .. vim.fn.fnameescape(util.confpath('lua/script.lua')))
+map.n('<Leader>X', ':e ' .. vim.fn.fnameescape(path.confpath('lua/script.lua')))
 map.n('<Leader>x', function()
-  local script = util.confpath('lua/script.lua')
-
-  if vim.fn.has('win32') == 1 then
-    local res = vim.system({ 'lua', script }, { text = true }):wait()
-    if res.code ~= 0 then
-      vim.notify(res.stderr or 'lua script failed', vim.log.levels.ERROR)
-      return
-    end
-
-    util.cwrite((res.stdout or ''):match('^[^\r\n]*') or '')
+  local script = path.confpath('lua/script.lua')
+  local res = vim.system({ 'lua', script }, { text = true }):wait()
+  if res.code ~= 0 then
+    vim.notify(res.stderr or 'lua script failed', vim.log.levels.ERROR)
     return
   end
 
-  local exec = io.popen(script)
-  if exec == nil then
-    return
-  end
-
-  util.cwrite(exec:read('*l'))
-  exec:close()
+  util.cwrite((res.stdout or ''):match('^[^\r\n]*') or '')
 end)
 
 --- inlay-hint

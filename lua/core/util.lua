@@ -28,20 +28,6 @@ function util.autocmd(event, opts)
   return vim.api.nvim_create_autocmd(event, opts)
 end
 
----@param file? string
----@return string
-function util.confpath(file)
-  local path = vim.fn.stdpath('config')
-  return file and vim.fs.joinpath(path, file) or path
-end
-
----@param file? string
----@return string
-function util.datapath(file)
-  local path = vim.fn.stdpath('data')
-  return file and vim.fs.joinpath(path, file) or path
-end
-
 ---@return integer
 function util.col()
   return vim.api.nvim_win_get_cursor(0)[2]

@@ -1,3 +1,5 @@
+local path = require('core.path')
+
 local M = {}
 
 local mod = function(repo)
@@ -11,7 +13,7 @@ end
 --   config = require('mod.conf.ts'),
 -- })
 
-if vim.fn.has('win32') == 0 then
+if not path.is_windows() then
   mod({
     'arborist-ts/arborist.nvim',
     event = { 'VeryLazy' },

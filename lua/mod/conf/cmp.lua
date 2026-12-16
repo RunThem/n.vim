@@ -1,5 +1,7 @@
+local path = require('core.path')
+
 util.autocmd({ 'BufRead', 'BufNewFile' }, {
-  pattern = util.confpath('*.lua'),
+  pattern = path.confpath('*.lua'),
   callback = function()
     local cmp = require('cmp')
 

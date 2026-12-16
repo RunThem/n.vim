@@ -1,3 +1,4 @@
+local path = require('core.path')
 local fn = vim.fn
 
 vim.diagnostic.config({
@@ -17,7 +18,7 @@ vim.diagnostic.config({
 })
 
 ---@type string[]
-local files = fn.glob(fn.stdpath('config') .. '/lsp/*.lua', false, true)
+local files = fn.glob(path.confpath('lsp/*.lua'), false, true)
 
 -- clice is a third C/C++ server that is deliberately kept off. ccls and clangd are both on and
 -- split projects between them via their `root_dir` (see lsp/ccls.lua and lsp/clangd.lua).

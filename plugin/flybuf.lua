@@ -1,3 +1,4 @@
+local path = require('core.path')
 local winid = nil
 
 local function fname_path(buf)
@@ -6,8 +7,7 @@ local function fname_path(buf)
     return '[No Name]'
   end
 
-  local parts = vim.split(vim.fs.normalize(fname), '/', { trimempty = true })
-  return table.concat(parts, '/', math.max(#parts - 1, 1), #parts)
+  return path.tail(fname)
 end
 
 local function get_buffers()

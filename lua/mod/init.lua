@@ -1,5 +1,7 @@
+local path = require('core.path')
+
 if vim.g.mod then
-  local lazypath = util.datapath('lazy/lazy.nvim')
+  local lazypath = path.datapath('lazy/lazy.nvim')
   if not vim.uv.fs_stat(lazypath) then
     vim.fn.mkdir(vim.fs.dirname(lazypath), 'p')
     local cmd = { 'git', 'clone', 'https://github.com/folke/lazy.nvim', lazypath }
@@ -13,5 +15,5 @@ if vim.g.mod then
 
   local plugins = require('mod.mods')
 
-  require('lazy').setup(plugins, { lockfile = util.datapath('lazy-lock.json') })
+  require('lazy').setup(plugins, { lockfile = path.datapath('lazy-lock.json') })
 end
