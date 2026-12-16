@@ -1,7 +1,39 @@
+local function is_temp_file(path)
+  local win = vim.fn.has('win32') == 1
+  local normalized = vim.fs.normalize(path)
+  if win then
+    normalized = normalized:lower()
+  end
+
+  for _, dir in ipairs({ '/tmp', vim.env.TEMP, vim.env.TMP }) do
+    if dir and dir ~= '' then
+      local prefix = vim.fs.normalize(dir):gsub('/$', '')
+      if win then
+        prefix = prefix:lower()
+      end
+
+      if normalized == prefix or normalized:sub(1, #prefix + 1) == prefix .. '/' then
+        return true
+      end
+    end
+  end
+
+  return false
+end
+
 util.autocmd({ 'BufWritePre' }, {
-  pattern = { '/tmp/*', 'COMMIT_EDITMSG', 'MERGE_MSG', '*.tmp', '*.bak' },
+  pattern = { 'COMMIT_EDITMSG', 'MERGE_MSG', '*.tmp', '*.bak' },
   callback = function()
     vim.opt_local.undofile = false
+  end,
+})
+
+util.autocmd({ 'BufWritePre' }, {
+  pattern = '*',
+  callback = function(args)
+    if is_temp_file(vim.api.nvim_buf_get_name(args.buf)) then
+      vim.opt_local.undofile = false
+    end
   end,
 })
 
