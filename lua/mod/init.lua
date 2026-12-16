@@ -13,5 +13,5 @@ if vim.g.mod then
 
   local plugins = require('mod.mods')
 
-  require('lazy').setup(plugins)
+  require('lazy').setup(plugins, { lockfile = util.datapath('lazy-lock.json') })
 end
