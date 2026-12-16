@@ -8,7 +8,7 @@
   ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝
 
   Neovim init file
-  Version: 2.7.0 - 2026/09/06
+  Version: 3.0.0 - 2026/12/16
   Maintainer: RunThem
   Website: https://github.com/RunThem/n.vim.git
 
