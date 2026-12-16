@@ -1,18 +1,13 @@
 local winid = nil
 
 local function fname_path(buf)
-  local sep = vim.uv.os_uname().version:match('Windows') and '\\' or '/'
-  if vim.fn.has('shellslash') == 1 then
-    sep = '\\'
-  end
-
   local fname = vim.api.nvim_buf_get_name(buf)
   if fname == '' then
     return '[No Name]'
   end
 
-  local parts = vim.split(fname, sep)
-  return table.concat(parts, sep, #parts - 1, #parts)
+  local parts = vim.split(vim.fs.normalize(fname), '/', { trimempty = true })
+  return table.concat(parts, '/', math.max(#parts - 1, 1), #parts)
 end
 
 local function get_buffers()
