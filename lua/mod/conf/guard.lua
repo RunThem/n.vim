@@ -1,38 +1,56 @@
 return function()
   local ft = require('guard.filetype')
 
-  ft('c,cpp'):fmt({
+  local function executable(cmd)
+    return vim.fn.executable(cmd) == 1
+  end
+
+  local function fmt(filetype, config)
+    if executable(config.cmd) then
+      ft(filetype):fmt(config)
+    end
+  end
+
+  local function lint(filetype, config)
+    if executable(config.cmd) then
+      ft(filetype):lint(config)
+    end
+  end
+
+  fmt('c,cpp', {
     cmd = 'clang-format',
     stdin = true,
-  }):lint({
+  })
+
+  lint('c,cpp', {
     cmd = 'clang-tidy',
     args = { '--quiet', '-p', 'build' },
   })
 
-  ft('go'):fmt({
+  fmt('go', {
     cmd = 'golines',
     args = { '-m', '120' },
     stdin = true,
   })
 
-  ft('lua'):fmt({
+  fmt('lua', {
     cmd = 'stylua',
     args = { '-' },
     stdin = true,
     find = '.stylua.toml',
   })
 
-  ft('rust'):fmt({
+  fmt('rust', {
     cmd = 'rustfmt',
     stdin = true,
   })
 
-  ft('json'):fmt({
+  fmt('json', {
     cmd = 'json-fmt',
     stdin = true,
   })
 
-  ft('toml'):fmt({
+  fmt('toml', {
     cmd = 'tombi',
     args = { 'format', '--offline', '-' },
     stdin = true,

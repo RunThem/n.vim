@@ -36,7 +36,7 @@ lua/script.lua     → 独立脚本(<Leader>X 编辑, <Leader>x 执行第一行)
 - session 文件名使用 `path.encode(cwd)`; 加载时保留旧编码 `gsub('[/\\:]', '%%')` 的回退分支, 用于兼容旧 session 文件, 不要删除.
 - 键位 API: `map[mode](key, expr, is_expr)`. 以 `:` 开头的字符串会自动包上 `<Cmd>...<Cr>`. 可用模式: n, i, c, v, x, t, s.
 - 插件 spec 通过 `mods.lua` 里的局部 `mod()` 包装函数插入表, 而非 lazy.nvim 的 `return {}` 模式. 大多数插件在 `VeryLazy` 时加载; 配置函数放在 `lua/mod/conf/<name>.lua`, 以 `config = require('mod.conf.<name>')` 的形式接线.
-- LSP server 使用 `vim.lsp.enable()`(新 API), 在 `lsp/` 下新增一个与 server 同名的文件即可. `lang.lua` 会启用其中除 `clice` 外的全部文件, `clice` 是有意保持禁用的.
+- LSP server 使用 `vim.lsp.enable()`(新 API), 在 `lsp/` 下新增一个与 server 同名的文件即可. `lang.lua` 会启用其中除 `clice` 外且可执行文件存在的 server, `clice` 是有意保持禁用的.
 - C/C++ 同时启用 `ccls` 与 `clangd`, 由各自的 `root_dir` 函数按项目分流: 从文件向上找到 `.ccls` 的项目归 `ccls`, 其余归 `clangd`. 两边的 `root_dir` 必须保持互斥(见 `lsp/ccls.lua` 与 `lsp/clangd.lua`).
 - 使用 `vim.uv`(Neovim 0.11+), 永不使用 `vim.loop`.
 - 针对 nvim/插件版本怪癖的 monkey patch 用 `---@patch:` 注释标出并说明原因(见 `init.lua` 的 `_get_line_byte_from_position`, 以及 `lua/mod/conf/saga.lua` 的 lspsaga beacon 宽度守卫). 类似的兼容垫片请沿用这一模式.
